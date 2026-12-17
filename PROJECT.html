@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Расширенная память · Extended Memory for Codex</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17113b;--blue:#2a3ffb;--lime:#c9f53d;--yellow:#ffd338;--mint:#2bd9b4}
+body{margin:0;background:#f8f6f0;color:var(--ink);font:17px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(740px,94%);margin:clamp(16px,5vh,60px) auto}
+article{border:3px solid var(--ink);box-shadow:5px 6px var(--ink);border-radius:26px;overflow:hidden;background:white}
+header,section,footer{padding:clamp(20px,4vw,36px)}
+header{background:var(--blue);color:white}
+.top,.row,.actions{display:flex;align-items:center;gap:14px}
+.top{justify-content:space-between;font:700 14px/1.4 ui-monospace,monospace}
+.top span{display:flex;align-items:center;gap:12px}
+a{color:inherit;font-weight:700;text-underline-offset:.19em;overflow-wrap:anywhere}
+a:focus-visible{outline:3px solid #ff6bae;outline-offset:4px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,6.7vw,56px);font-weight:900;line-height:1.04;letter-spacing:-.043em;margin:22px 0 16px}
+h1 em{font-style:normal;color:var(--lime)}
+header p{max-width:49ch}
+h2{font-size:clamp(22px,4.2vw,30px);letter-spacing:-.025em;line-height:1.15}
+section,footer{border-top:3px solid var(--ink)}
+.row{gap:20px;justify-content:space-between;flex-wrap:wrap}
+.contact a{color:var(--blue)}
+.contact p{margin-top:5px}
+.donate{background:var(--yellow);display:flex;gap:26px;align-items:center;justify-content:space-between}
+.donate p{margin:10px 0 16px}
+.actions{flex-wrap:wrap}
+.actions a{background:white;color:var(--ink);border:2px solid var(--ink);box-shadow:3px 4px var(--ink);padding:10px 19px;text-decoration:none;border-radius:12px;font-weight:800}
+.actions a:first-child{background:var(--ink);color:white}
+.actions a:hover{background:var(--lime);color:var(--ink)}
+.qr{border:2px solid var(--ink);background:white;display:block;padding:4px;border-radius:13px;font-size:12px;text-align:center;text-decoration:none}
+.qr img{display:block;width:135px;height:135px;image-rendering:pixelated}
+footer{padding-block:20px;font-size:15px}
+footer p+p{margin-top:7px}
+code{font-weight:bold;font-size: .96em}
+#en:not(:target),#en:target ~ #ru{display:none}
+@media(max-width:580px){.donate{display:block}.qr{display:none}.actions a{flex:auto;text-align:center}.row{display:grid;gap:18px}body{font-size:16px}.top{font-size:12px}.top span{gap:6px}main{width:91%}}
+@media print{main{width:100%;margin:0}article{box-shadow:none}.top>a{display:none}header,h1 em,.actions a:first-child{color:var(--ink);background:white}.actions a{box-shadow:none}}
+</style>
+</head>
+<body>
+<main>
+<article id="en" lang="en">
+<header>
+<div class="top"><span><svg width="48" height="48" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#2a3ffb"/><path d="M9 32h46" fill="none" stroke="#c9f53d" stroke-width="7" stroke-linecap="round"/><rect x="19" y="20" width="26" height="24" rx="12" fill="#c9f53d"/><path d="M30 26l-4.6 12M39 26l-4.6 12" fill="none" stroke="#2a3ffb" stroke-width="3.4" stroke-linecap="round"/></svg> v1.3.1</span><a lang="ru" href="#ru">Русский</a></div>
+<h1>Extended Memory<br><em>for Codex</em></h1>
+<p>Keep project decisions and preferences on your computer so you can pick up where you left off in a new chat.</p>
+</header>
+<section class="row contact">
+<div><h2>Emil Kaimov</h2><p>Telegram · <a href="https://t.me/bestforsmart">@bestforsmart</a></p></div>
+<div><b>Website and updates</b><p><a href="https://pamyat.45-144-220-141.sslip.io/en/">pamyat.45-144-220-141.sslip.io/en/</a></p></div>
+</section>
+<section class="donate">
+<div><h2><a href="https://pamyat.45-144-220-141.sslip.io/en/#support">Support the project</a></h2>
+<p>Extended Memory is free. Make a one-time donation of 10 RUB or more via Robokassa (Opushka), or sign in to Boosty to support NEW HUMAN.</p>
+<div class="actions"><a href="https://auth.robokassa.ru/merchant/Invoice/1kRyIHr9KkuL8syAgW7GCw">Robokassa ↗</a><a href="https://boosty.to/bestforsmart/donate">Boosty ↗</a></div></div>
+<a class="qr" href="https://auth.robokassa.ru/merchant/Invoice/1kRyIHr9KkuL8syAgW7GCw"><img width="135" height="135" alt="Scan to open the payment page" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcIAAAHCAQMAAABG1lsGAAAABlBMVEUUDjb///9X7sZMAAACmUlEQVR42u2cSY6DMBBFS50D5EhcPUfiAEgO2DUZDERZpl8WKANvE31V/RqMlC9fL4GEhISEhISE/CFS9PVY3z0XWb+W9bK+q6/2scx211TJP/n2BflbpGqoyqLMVUObQDYhlbKocqbth+2SbkZDkDsNuVQ2DaleZg1GLSK1X7dQhYYgrzTUZbDto2c1NAT5YRwKIU0tDlmSQ0OQn/khiz4P/85MdMEPQV5pKOoyD0bHC3UZ5LmGcrXfeR+t6Ot3u/v4byF3uWyxIGMxxxpI4ZHcN6EhyJGntvZiaWqyOFSV0+5r8lmEOAQ5zGWzFfPF1NRi0+S5LEUpNAR5VtubaNRn90JSj0Qug7yoy6Y5+ok1+qhRavmtiYs4BHnthyyrqWi021ib1U1S7RY0BDnyQ5qo0oTD24tRjZHLIG88dWoNZdForeYRCQ1BjjTU9NJP69PUI/wQGoI8z2W6NRQt6tZjtPt8+oofgjyNQ9GE9lrNdCVpjE8cghzX9tqT1ot07aL4TtAQ5JmGnlGc2TKjjj5srTHsNLkMcpjLovLKXaFDGothLP8tZKehl4i3En2B2gYesVQdP6AhyIMfUvlYUzEOcsQMTQf6xCHIkYbSkmIsxKa1j0cu69EQ5EhDZbHloK4Q6w4IlXTIDA1BDmt7kXQyMZf6fl6IPjXkeS4z7yPRBooJfjr1gYYgL3LZbl5WSrdJ1NtuNAR56A/5hOOZK/rUfPQtEPwQ5HltH4dYo8dYcrPavDcaghzkshxuwvboOr5NydAQ5HV/qD9Rf7BCTVdoCPJOQ756nwu2bqcIDUFeasgOR4fL7nbyJzQEeeeH8mNjxCcc6dkx9Icg7+qyuKT5h5f1L54/BHnXH+Kpp5CQkJCQkJD/jXwD020+bTuUJKcAAAAASUVORK5CYII=">Robokassa</a>
+</section>
+<footer><p>Run <code>memory about</code> after installation to find these links.</p>
+<p>When sharing, please keep this card and the author’s links with the original package. Share the download or the <a href="https://pamyat.45-144-220-141.sslip.io/en/">website</a> to keep your notes private.</p></footer>
+</article>
+<article id="ru">
+<header>
+<div class="top"><span><svg width="48" height="48" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#2a3ffb"/><path d="M9 32h46" fill="none" stroke="#c9f53d" stroke-width="7" stroke-linecap="round"/><rect x="19" y="20" width="26" height="24" rx="12" fill="#c9f53d"/><path d="M30 26l-4.6 12M39 26l-4.6 12" fill="none" stroke="#2a3ffb" stroke-width="3.4" stroke-linecap="round"/></svg> v1.3.1</span><a lang="en" href="#en">English</a></div>
+<h1>Расширенная память<br><em>для Кодекса</em></h1>
+<p>Хранит решения по проектам и ваши предпочтения на компьютере, чтобы в новом чате можно было продолжить с того же места.</p>
+</header>
+<section class="row contact">
+<div><h2>Эмиль Каимов</h2><p>Telegram · <a href="https://t.me/bestforsmart">@bestforsmart</a></p></div>
+<div><b>Сайт и обновления</b><p><a href="https://pamyat.45-144-220-141.sslip.io/">pamyat.45-144-220-141.sslip.io</a></p></div>
+</section>
+<section class="donate">
+<div><h2><a href="https://pamyat.45-144-220-141.sslip.io/#support">Поддержать проект</a></h2>
+<p>Память бесплатна. Через Робокассу можно отправить разовый донат от 10 ₽ в кассу «Опушка». Для поддержки NEW HUMAN на Boosty нужен вход.</p>
+<div class="actions"><a href="https://auth.robokassa.ru/merchant/Invoice/1kRyIHr9KkuL8syAgW7GCw">Робокасса ↗</a><a href="https://boosty.to/bestforsmart/donate">Boosty ↗</a></div></div>
+<a class="qr" href="https://auth.robokassa.ru/merchant/Invoice/1kRyIHr9KkuL8syAgW7GCw"><img width="135" height="135" alt="Открыть форму оплаты по QR-коду" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcIAAAHCAQMAAABG1lsGAAAABlBMVEUUDjb///9X7sZMAAACmUlEQVR42u2cSY6DMBBFS50D5EhcPUfiAEgO2DUZDERZpl8WKANvE31V/RqMlC9fL4GEhISEhISE/CFS9PVY3z0XWb+W9bK+q6/2scx211TJP/n2BflbpGqoyqLMVUObQDYhlbKocqbth+2SbkZDkDsNuVQ2DaleZg1GLSK1X7dQhYYgrzTUZbDto2c1NAT5YRwKIU0tDlmSQ0OQn/khiz4P/85MdMEPQV5pKOoyD0bHC3UZ5LmGcrXfeR+t6Ot3u/v4byF3uWyxIGMxxxpI4ZHcN6EhyJGntvZiaWqyOFSV0+5r8lmEOAQ5zGWzFfPF1NRi0+S5LEUpNAR5VtubaNRn90JSj0Qug7yoy6Y5+ok1+qhRavmtiYs4BHnthyyrqWi021ib1U1S7RY0BDnyQ5qo0oTD24tRjZHLIG88dWoNZdForeYRCQ1BjjTU9NJP69PUI/wQGoI8z2W6NRQt6tZjtPt8+oofgjyNQ9GE9lrNdCVpjE8cghzX9tqT1ot07aL4TtAQ5JmGnlGc2TKjjj5srTHsNLkMcpjLovLKXaFDGothLP8tZKehl4i3En2B2gYesVQdP6AhyIMfUvlYUzEOcsQMTQf6xCHIkYbSkmIsxKa1j0cu69EQ5EhDZbHloK4Q6w4IlXTIDA1BDmt7kXQyMZf6fl6IPjXkeS4z7yPRBooJfjr1gYYgL3LZbl5WSrdJ1NtuNAR56A/5hOOZK/rUfPQtEPwQ5HltH4dYo8dYcrPavDcaghzkshxuwvboOr5NydAQ5HV/qD9Rf7BCTVdoCPJOQ756nwu2bqcIDUFeasgOR4fL7nbyJzQEeeeH8mNjxCcc6dkx9Icg7+qyuKT5h5f1L54/BHnXH+Kpp5CQkJCQkJD/jXwD020+bTuUJKcAAAAASUVORK5CYII=">Робокасса</a>
+</section>
+<footer><p>После установки все ссылки доступны по команде <code>memory about</code>.</p>
+<p>Если делитесь памятью, сохраните эту карточку и ссылки автора. Перешлите исходный архив или <a href="https://pamyat.45-144-220-141.sslip.io/">сайт</a>, чтобы личные записи остались у вас.</p></footer>
+</article>
+</main>
+</body>
+</html>

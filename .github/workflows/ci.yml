@@ -47,11 +47,15 @@ jobs:
         shell: pwsh
         run: python tests\i18n_checks.py .
 
+      - name: Donation reminders
+        shell: pwsh
+        run: python tests\donation_checks.py
+
       - name: Build the archive and unpack it the way a user would
         shell: pwsh
         run: |
           python tools\build_zip.py . "$env:RUNNER_TEMP\codex-extended-memory.zip"
-          $dest = Join-Path $env:USERPROFILE 'Downloads\codex-extended-memory-v1.2.0 (1)'
+          $dest = Join-Path $env:USERPROFILE 'Downloads\codex-extended-memory-v1.3.1 (1)'
           Expand-Archive -LiteralPath "$env:RUNNER_TEMP\codex-extended-memory.zip" -DestinationPath $dest
           Get-ChildItem -Recurse -File $dest | ForEach-Object { $_.FullName }
           "PKG=$dest\codex-extended-memory" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
@@ -177,6 +181,9 @@ jobs:
 
       - name: Translation checks
         run: python3 tests/i18n_checks.py .
+
+      - name: Donation reminders
+        run: python3 tests/donation_checks.py
 
       - name: Fake Codex session
         run: python3 tests/live_checks.py prepare --codex-home "$HOME/.codex"

@@ -1,6 +1,8 @@
 # Extended Memory for Codex
 
-[Русский](https://github.com/bestforsmart-spec/codex-extended-memory/blob/main/README.ru.md) · **English**
+[Русский](README.ru.md) · **English**
+
+**Emil Kaimov** · [Telegram @bestforsmart](https://t.me/bestforsmart) · [Website and updates](https://pamyat.45-144-220-141.sslip.io/en/) · [Support the project](https://pamyat.45-144-220-141.sslip.io/en/#support)
 
 Every new Codex session starts from a blank slate: you explain again who you are, how the project is set up and what you have already tried. This package gives Codex **long-term memory**. It runs entirely on your computer, sends nothing out and installs with one command. Claude Code and other agents can connect to the same memory: what one writes, another finds.
 
@@ -25,6 +27,7 @@ Codex has built-in memory too, but it is off by default and works differently �
 ```
 ┌──────────────────────── Codex ──────────────────────────┐
 │ session start ──► SessionStart hook ──► adds MEMORY.md + the recent journal
+│ your prompt ────► UserPromptSubmit hook ──► optional donation reminder
 │ during work ────► MCP server extended-memory:
 │                    memory_search / memory_show        — recall
 │                    memory_remember / memory_curate    — write down
@@ -49,7 +52,7 @@ Instructions for the agent (when to recall and what to write down) are added to 
 
 The installer finds Python and downloads the `bge-m3` semantic search model (about 1.2 GB, once). It registers the memory in the Codex settings, after saving copies of them in the `backups` folder inside the memory folder. Then it loads the significant turns of your Codex sessions from the last 120 days into the memory and turns on background index updates.
 
-**Where to get the package.** Clone the repository — `git clone https://github.com/bestforsmart-spec/codex-extended-memory.git` — or download it as an archive: the **Code → Download ZIP** button on the [repository page](https://github.com/bestforsmart-spec/codex-extended-memory). The folder in that archive is called `codex-extended-memory-main` — use that name in the steps below.
+**Where to get the package.** [Download the ZIP from the website](https://pamyat.45-144-220-141.sslip.io/en/#install). To get the source code, clone the repository — `git clone https://github.com/bestforsmart-spec/codex-extended-memory.git` — or download it as an archive: the **Code → Download ZIP** button on the [repository page](https://github.com/bestforsmart-spec/codex-extended-memory). The folder in that archive is called `codex-extended-memory-main` — use that name in the steps below.
 
 ### macOS and Linux
 
@@ -82,7 +85,7 @@ Windows support arrived in version 1.1.0. Installation, hooks, the memory server
 ### After installation
 
 1. **Restart Codex completely**: quit the app (Cmd+Q on a Mac) and open it again.
-2. Codex will show **"Hooks need review"**. Choose **"Trust all and continue"**. Without this the memory will not be added to the start of a session or saved automatically. If you missed the prompt: the `/hooks` command in the CLI, or the hooks section of the app settings.
+2. Open `/hooks` in the CLI or the hooks section in the app settings. Review and trust `hook_session_start.py` and `hook_stop.py` to load and save memory automatically. If you enabled reminders, also review and trust `hook_donation.py` for `UserPromptSubmit`.
 3. Check the installation — every item should have a ✓:
 
    ```bash
@@ -97,6 +100,16 @@ Windows support arrived in version 1.1.0. Installation, hooks, the memory server
 4. Ask Codex: "what do you remember about me?"
 
 Installer options: `bash install.sh --help` (on Windows, `.\install.cmd --help`). For example, `--no-history` skips loading past sessions, `--no-embeddings` installs without Ollama, `--history-days 365` loads a year of history, and `--lang ru` installs in Russian.
+
+### Donation reminders
+
+Extended Memory is free. You can [support the project](https://pamyat.45-144-220-141.sslip.io/en/#support) through Robokassa or Boosty. At the end of an interactive installation, you can let Codex occasionally suggest a donation in chat. **Reminders are off by default.** Press Enter to decline. The installer remembers your choice when you upgrade.
+
+The first time you send a prompt at least 30 days after opting in, the `UserPromptSubmit` hook gives the agent a short suggestion. The next one is due one calendar month after the previous suggestion. Missed reminders never stack up. The agent can skip the suggestion, for example when you ask for JSON only.
+
+Your preference and dates stay on your computer in `.state/donations.sqlite3` inside the memory folder. Reminders never open links or make payments. This feature requires a trusted Codex hook. Other agents connected through MCP do not receive these suggestions.
+
+Use the [command line](#command-line) to check the setting (`memory donate status`), opt in (`memory donate on`) or opt out (`memory donate off`). For unattended installation, use `--donation-reminders` or `--no-donation-reminders`. The installer skips the question without an interactive terminal or with `--no-pause`. You cannot enable reminders with `--no-hooks`.
 
 ### Language
 
@@ -200,6 +213,8 @@ On Windows the command is called `memory.cmd`: in PowerShell, `& "$HOME\.codex-m
 | Command | What it does |
 |---|---|
 | `memory status` | how much is in the memory, whether semantic search works |
+| `memory about` | website, author contact and optional donations |
+| `memory donate status`, `memory donate on`, `memory donate off` | check, enable or disable donation reminders |
 | `memory search "query"` | search as Codex sees it |
 | `memory remember "fact"` | write to the journal |
 | `memory curate "fact"` | write to the main memory |
@@ -258,6 +273,14 @@ The command removes the memory from the Codex settings, the background tasks and
 - **Search:** SQLite FTS5 with Porter stemming for English and a light Russian stemmer, plus `bge-m3` vectors through Ollama. The final ranking blends semantic similarity with keyword and heading matches. Each list item is indexed separately, so facts do not blur together.
 - **A different model or embedding server:** `ollama pull qwen3-embedding:8b`, then `memory embeddings on --model qwen3-embedding:8b`. That model is heavier and slower, and with per-item chunking (as here) it was not more accurate — tested; `bge-m3` is the better default. Any OpenAI-compatible `/v1/embeddings` endpoint works too: see the `endpoint` and `apiKeyEnv` fields in `index-roots.json`. After a model change the vectors are recomputed automatically.
 - **Dependencies:** only the Python standard library, no pip or npm. If `numpy` is installed, search over a large index is faster.
+
+## Share Extended Memory
+
+Share the [project website](https://pamyat.45-144-220-141.sslip.io/en/) or the original ZIP. If you share a modified version, please describe your changes and keep the [project card](PROJECT.html#en), author contact and donation links. Keep your installed `.codex-memory` folder private. It contains your notes and history.
+
+After installation, open `PROJECT.html` in the memory folder or run `memory about`. Contact details are available offline, even with reminders turned off.
+
+**Optional donations** · [Robokassa, from 10 RUB via Opushka](https://auth.robokassa.ru/merchant/Invoice/1kRyIHr9KkuL8syAgW7GCw) · [Boosty, NEW HUMAN](https://boosty.to/bestforsmart/donate)
 
 ## Author and contact
 

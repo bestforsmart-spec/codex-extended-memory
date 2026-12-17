@@ -63,7 +63,7 @@ def main() -> None:
         seen = dict(sorted(seen.items(), key=lambda kv: kv[1])[-500:])
     hm._save_id_state("stop-hook.json", {"turns": seen})
 
-    assistant = str(data.get("last_assistant_message") or "")
+    assistant = hm.donations.without_reminder(str(data.get("last_assistant_message") or ""))
     user = latest_user_message(hm, data.get("transcript_path"))
     if not hm.is_significant(user, assistant):
         return

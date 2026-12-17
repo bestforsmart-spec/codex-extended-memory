@@ -197,7 +197,7 @@ def install_files(mem_home: Path, python: str) -> Path:
     src, dst = PKG_DIR / "app", mem_home / "app"
     if src.resolve() != dst.resolve():
         shutil.copytree(src, dst, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-        for name in ("README.md", "README.ru.md", "uninstall.cmd"):
+        for name in ("README.md", "README.ru.md", "PROJECT.html", "uninstall.cmd"):
             if (PKG_DIR / name).is_file():
                 shutil.copyfile(PKG_DIR / name, mem_home / name)
                 unblock(mem_home / name)
@@ -441,6 +441,40 @@ def spawn_sync(mem_home: Path, python: str) -> None:
 
 # ---------------------------------------------------------------- установка
 
+def configure_donation_reminders(args: argparse.Namespace, mem_home: Path, python: str) -> None:
+    """Запрашиваем согласие только в интерактивном установщике и только до первого выбора."""
+    choice = args.donation_reminders
+    if args.no_hooks and choice != "off":
+        if choice == "on":
+            note(L(
+                "Для напоминаний нужны хуки Кодекса. С --no-hooks включить их нельзя.",
+                "Reminders require Codex hooks. Skipping them because you chose --no-hooks.",
+            ))
+        return
+    if choice is None:
+        if args.no_pause or not sys.stdin or not sys.stdout or not sys.stdin.isatty() or not sys.stdout.isatty():
+            return
+        if (mem_home / ".state" / "donations.sqlite3").is_file():
+            return
+        print(L(
+            "\nПамять бесплатна. Отключить напоминания можно командой memory donate off.",
+            "\nMemory is free. You can turn reminders off with memory donate off.",
+        ))
+        try:
+            answer = input(L(
+                "Напоминать о добровольном донате в чате Кодекса через 30 дней и затем раз в месяц при использовании? [д/Н] ",
+                "Allow donation reminders in Codex chat after 30 days, then once a month when you use it? [y/N] ",
+            ))
+        except EOFError:
+            return
+        choice = "on" if answer.strip().casefold() in ("y", "yes", L("д", "y"), L("да", "yes")) else "off"
+    code, out = run_memory(python, mem_home, "donate", choice)
+    if code != 0:
+        raise Fail(one_line(out))
+    if out:
+        print(out, flush=True)
+
+
 def do_install(args: argparse.Namespace) -> int:
     mem_home = abs_path(args.memory_home or os.environ.get("CODEX_MEMORY_HOME") or str(Path.home() / ".codex-memory"))
     codex_home = abs_path(args.codex_home or os.environ.get("CODEX_HOME") or str(Path.home() / ".codex"))
@@ -534,6 +568,14 @@ def do_install(args: argparse.Namespace) -> int:
             f"vectors are being computed in the background (progress: \"{cli}\" status)",
         ))
 
+    try:
+        configure_donation_reminders(args, mem_home, python)
+    except (OSError, Fail) as exc:
+        note(L(
+            f"Не удалось сохранить выбор ({exc}). Проверить настройку можно командой memory donate status.",
+            f"Could not save your choice ({exc}). Run memory donate status to check the setting.",
+        ))
+
     print(L("\nГотово! Что дальше:", "\nDone! What next:"))
     print(L(
         "  1. Полностью перезапустите Кодекс (приложение — закрыть и открыть снова; CLI — новая сессия).",
@@ -541,18 +583,26 @@ def do_install(args: argparse.Namespace) -> int:
     ))
     if not args.no_hooks:
         print(L(
-            "  2. При первом запуске Кодекс спросит про новые хуки (Hooks need review) —",
-            "  2. On first launch Codex will ask about the new hooks (Hooks need review):",
+            "  2. Проверьте хуки в настройках или через /hooks. Для памяти разрешите SessionStart и Stop.",
+            "  2. Review hooks in settings or via /hooks. Trust SessionStart and Stop for memory.",
         ))
         print(L(
-            "     выберите «Trust all and continue». Без этого память не подмешивается и не автосохраняется.",
-            "     choose \"Trust all and continue\". Without it the memory is neither added to sessions nor saved automatically.",
+            "     Если включили напоминания, разрешите также UserPromptSubmit (hook_donation.py).",
+            "     If you enabled reminders, also trust UserPromptSubmit (hook_donation.py).",
         ))
     print(L(
         f"  3. Расскажите о себе: «запомни обо мне: …» — или заполните раздел «Обо мне» в {mem_home / 'MEMORY.md'}",
         f"  3. Tell it about yourself: \"remember about me: …\" — or fill in the \"About me\" section of {mem_home / 'MEMORY.md'}",
     ))
     print(L(f"  4. Проверка: \"{cli}\" doctor", f"  4. Check: \"{cli}\" doctor"), flush=True)
+    try:
+        code, summary = run_memory(python, mem_home, "about", "--brief")
+    except OSError:
+        code, summary = 1, ""
+    if code == 0:
+        print(f"\n{summary}", flush=True)
+    else:
+        note(L("Контакты проекта можно посмотреть командой memory about.", "Run memory about for project contacts."))
     return 0
 
 
@@ -652,6 +702,14 @@ def build_parser() -> argparse.ArgumentParser:
     inst.add_argument("--no-hooks", action="store_true", help=L(
         "без хуков (автоподмешивания памяти и автозаписи)", "no hooks (no automatic memory injection, no auto-records)",
     ))
+    reminders = inst.add_mutually_exclusive_group()
+    reminders.add_argument("--donation-reminders", action="store_const", const="on", help=L(
+        "включить напоминания о донатах в чате Кодекса (через 30 дней, затем ежемесячно)",
+        "enable donation reminders in Codex chat after 30 days, then monthly",
+    ))
+    reminders.add_argument("--no-donation-reminders", dest="donation_reminders", action="store_const", const="off", help=L(
+        "отключить напоминания о донатах", "disable donation reminders",
+    ))
     inst.add_argument("--no-schedule", action="store_true", help=L(
         "без фонового обновления индекса", "no background index updates",
     ))
@@ -678,7 +736,7 @@ def build_parser() -> argparse.ArgumentParser:
             "language of the messages and the agent instructions: ru or en (default: the system language)",
         ))
         p.add_argument("--no-pause", action="store_true", help=L(
-            "не ждать нажатия Enter в конце", "do not wait for Enter at the end",
+            "пропустить вопросы и не ждать нажатия Enter в конце", "skip prompts and do not wait for Enter at the end",
         ))
     return parser
 

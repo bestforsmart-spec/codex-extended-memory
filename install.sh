@@ -13,6 +13,8 @@ WITH_EMB=1
 WITH_SCHEDULE=1
 WITH_HISTORY=1
 HISTORY_DAYS=120
+DONATION_REMINDERS=""
+NO_PAUSE=0
 LANG_ARG=""
 WANT_HELP=0
 BAD_ARG=""
@@ -24,6 +26,15 @@ while [ $# -gt 0 ]; do
     --no-history) WITH_HISTORY=0 ;;
     --history-days) HISTORY_DAYS="$2"; shift ;;
     --no-hooks) WITH_HOOKS=0 ;;
+    --donation-reminders|--no-donation-reminders)
+      choice=on
+      if [ "$1" = "--no-donation-reminders" ]; then choice=off; fi
+      if [ -n "$DONATION_REMINDERS" ] && [ "$DONATION_REMINDERS" != "$choice" ]; then
+        DONATION_REMINDERS=conflict
+      else
+        DONATION_REMINDERS="$choice"
+      fi ;;
+    --no-pause) NO_PAUSE=1 ;;
     --no-schedule) WITH_SCHEDULE=0 ;;
     --memory-home) MEM_HOME="$2"; shift ;;
     --codex-home) CODEX_DIR="$2"; shift ;;
@@ -86,6 +97,9 @@ usage() {
   say '  --no-history         не загружать в память прошлые сессии Кодекса' '  --no-history         do not load past Codex sessions into the memory'
   say '  --history-days N     за сколько дней загружать историю (по умолчанию 120)' '  --history-days N     how many days of history to load (default: 120)'
   say '  --no-hooks           без хуков (автоподмешивания памяти и автозаписи)' '  --no-hooks           no hooks (no automatic memory injection, no auto-records)'
+  say '  --donation-reminders     включить напоминания о донатах в чате Кодекса (через 30 дней, затем ежемесячно)' '  --donation-reminders     enable donation reminders in Codex chat after 30 days, then monthly'
+  say '  --no-donation-reminders  отключить напоминания о донатах' '  --no-donation-reminders  disable donation reminders'
+  say '  --no-pause               пропустить вопрос о напоминаниях' '  --no-pause               skip the reminder question'
   say '  --no-schedule        без фонового обновления индекса' '  --no-schedule        no background index updates'
   say '  --memory-home ПАПКА  где хранить память (по умолчанию ~/.codex-memory)' '  --memory-home DIR    where to keep the memory (default: ~/.codex-memory)'
   say '  --codex-home ПАПКА   папка настроек Кодекса (по умолчанию ~/.codex)' '  --codex-home DIR     Codex settings folder (default: ~/.codex)'
@@ -102,6 +116,9 @@ if [ -n "$BAD_ARG" ]; then
   exit 1
 fi
 if [ "$WANT_HELP" = "1" ]; then usage; exit 0; fi
+if [ "$DONATION_REMINDERS" = "conflict" ]; then
+  die "$(m 'Выберите один параметр из двух, --donation-reminders или --no-donation-reminders.' 'Choose either --donation-reminders or --no-donation-reminders.')"
+fi
 
 OS="$(uname -s)"
 case "$OS" in
@@ -149,6 +166,7 @@ chmod 700 "$MEM_HOME"
 cp -R "$PKG_DIR/app/." "$MEM_HOME/app/"
 cp "$PKG_DIR/README.md" "$MEM_HOME/README.md" 2>/dev/null || true
 cp "$PKG_DIR/README.ru.md" "$MEM_HOME/README.ru.md" 2>/dev/null || true
+if [ -f "$PKG_DIR/PROJECT.html" ]; then cp "$PKG_DIR/PROJECT.html" "$MEM_HOME/PROJECT.html"; fi
 cp "$PKG_DIR/uninstall.sh" "$MEM_HOME/uninstall.sh" 2>/dev/null || true
 chmod +x "$MEM_HOME/app/"*.py "$MEM_HOME/uninstall.sh" 2>/dev/null || true
 if [ "$OS" = "Darwin" ]; then xattr -dr com.apple.quarantine "$MEM_HOME" 2>/dev/null || true; fi
@@ -314,15 +332,44 @@ else
   if [ "$EMB_ON" = "1" ]; then nohup "$MEM" sync --quiet >>"$MEM_HOME/logs/sync.log" 2>&1 & fi
 fi
 
+# ------------------------------------------------------------------ добровольная поддержка
+configure_donation_reminders() {
+  local choice="$DONATION_REMINDERS" answer="" yes_pattern
+  if [ "$WITH_HOOKS" != "1" ] && [ "$choice" != "off" ]; then
+    if [ "$choice" = "on" ]; then
+      note "$(m 'Для напоминаний нужны хуки Кодекса. С --no-hooks включить их нельзя.' 'Reminders require Codex hooks. Skipping them because you chose --no-hooks.')"
+    fi
+    return 0
+  fi
+  if [ -z "$choice" ]; then
+    if [ "$NO_PAUSE" = "1" ] || [ ! -t 0 ] || [ ! -t 1 ] || [ -f "$MEM_HOME/.state/donations.sqlite3" ]; then
+      return 0
+    fi
+    echo
+    say 'Память бесплатна. Отключить напоминания можно командой memory donate off.' 'Memory is free. You can turn reminders off with memory donate off.'
+    m 'Напоминать о добровольном донате в чате Кодекса через 30 дней и затем раз в месяц при использовании? [д/Н] ' 'Allow donation reminders in Codex chat after 30 days, then once a month when you use it? [y/N] '
+    read -r answer || return 0
+    yes_pattern="$(m '^([дД]([аА])?|[yY]([eE][sS])?)$' '^[yY]([eE][sS])?$')"
+    choice=off
+    if [[ "$answer" =~ $yes_pattern ]]; then choice=on; fi
+  fi
+  if ! "$MEM" donate "$choice"; then
+    note "$(m 'Не удалось сохранить выбор. Проверить настройку можно командой memory donate status.' 'Could not save your choice. Run memory donate status to check the setting.')"
+  fi
+}
+configure_donation_reminders
+
 # ------------------------------------------------------------------ итог
 printf '\n\033[1m%s\033[0m %s\n' "$(m 'Готово!' 'Done!')" "$(m 'Что дальше:' 'What next:')"
 say '  1. Полностью перезапустите Кодекс (приложение — Cmd+Q и открыть снова; CLI — новая сессия).' '  1. Restart Codex completely (the app: Cmd+Q and open it again; the CLI: start a new session).'
 if [ "$WITH_HOOKS" = "1" ]; then
-  say '  2. При первом запуске Кодекс спросит про новые хуки (Hooks need review) —' '  2. On first launch Codex will ask about the new hooks (Hooks need review):'
-  say '     выберите «Trust all and continue». Без этого память не подмешивается и не автосохраняется.' '     choose "Trust all and continue". Without it the memory is neither added to sessions nor saved automatically.'
+  say '  2. Проверьте хуки в настройках или через /hooks. Для памяти разрешите SessionStart и Stop.' '  2. Review hooks in settings or via /hooks. Trust SessionStart and Stop for memory.'
+  say '     Если включили напоминания, разрешите также UserPromptSubmit (hook_donation.py).' '     If you enabled reminders, also trust UserPromptSubmit (hook_donation.py).'
 fi
 say "  3. Расскажите о себе: «запомни обо мне: …» — или заполните раздел «Обо мне» в $MEM_HOME/MEMORY.md" "  3. Tell it about yourself: \"remember about me: …\" — or fill in the \"About me\" section of $MEM_HOME/MEMORY.md"
 say "  4. Проверка: $MEM doctor" "  4. Check: $MEM doctor"
 if pgrep -f "Codex.app/Contents/MacOS" >/dev/null 2>&1 || pgrep -x codex >/dev/null 2>&1; then
   note "$(m 'Кодекс сейчас запущен — перезапустите его, чтобы он увидел память.' 'Codex is running right now — restart it so that it sees the memory.')"
 fi
+echo
+"$MEM" about --brief || note "$(m 'Контакты проекта можно посмотреть командой memory about.' 'Run memory about for project contacts.')"

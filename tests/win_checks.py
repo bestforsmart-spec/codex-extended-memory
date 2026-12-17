@@ -106,7 +106,7 @@ check("pythonw: нет рядом — берём python", sw.pythonw_for("/no/su
 # 5. Движок
 import hybrid_memory as hm  # noqa: E402
 
-check("версия 1.2.0", hm.VERSION == "1.2.0", hm.VERSION)
+check("версия 1.3.1", hm.VERSION == "1.3.1", hm.VERSION)
 check("свой процесс жив", hm._pid_alive(os.getpid()))
 check("несуществующий процесс мёртв", not hm._pid_alive(2 ** 22 + 12345))
 check("путь от дома через /", hm.rel_to_home(pathlib.Path.home() / "a" / "b.md") == "~/a/b.md")

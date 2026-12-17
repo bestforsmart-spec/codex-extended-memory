@@ -189,7 +189,7 @@ def hook_commands(codex_home: Path) -> Dict[str, str]:
         for group in groups:
             for hook in group.get("hooks", []):
                 command = str(hook.get("command", ""))
-                if "hook_session_start.py" in command or "hook_stop.py" in command:
+                if any(name in command for name in ("hook_session_start.py", "hook_donation.py", "hook_stop.py")):
                     found[event] = command
     return found
 
@@ -303,7 +303,7 @@ def check_layout(mem_home: Path) -> None:
     names = ["app/hybrid_memory.py", "app/mcp_server.py", "app/configure_codex.py", "app/i18n.py",
              "app/templates/ru/MEMORY.md", "app/templates/en/MEMORY.md",
              "app/templates/ru/AGENTS-block.md", "app/templates/en/AGENTS-block.md",
-             "MEMORY.md", "README.md", "README.ru.md", "index-roots.json"]
+             "MEMORY.md", "README.md", "README.ru.md", "PROJECT.html", "index-roots.json"]
     names += ["bin/memory.cmd", "uninstall.cmd", "app/run_task.py"] if IS_WINDOWS else ["bin/memory", "uninstall.sh"]
     for name in names:
         check(f"есть {name}", (mem_home / name).is_file())
@@ -328,7 +328,7 @@ def check_codex_config(mem_home: Path, codex_home: Path) -> Dict[str, Any]:
     except ImportError:
         info("tomllib нет (Python < 3.11) — разбор TOML пропущен")
     hooks = hook_commands(codex_home)
-    check("hooks.json: хуки SessionStart и Stop", set(hooks) == {"SessionStart", "Stop"}, str(hooks))
+    check("hooks.json: три хука памяти", set(hooks) == {"SessionStart", "UserPromptSubmit", "Stop"}, str(hooks))
     for event, command in hooks.items():
         info(f"{event}: {command}")
     agents = read_text(codex_home / "AGENTS.md")
@@ -360,6 +360,14 @@ def check_cli(mem_home: Path, codex_home: Path) -> None:
     code, out, err = run_cli(mem_home, codex_home, "--version")
     check("memory --version", code == 0 and re.search(r"\d+\.\d+\.\d+", out + err), short(out + err))
     info(short(out + err, 80))
+    code, out, err = run_cli(mem_home, codex_home, "about", "--json")
+    about = json.loads(out) if code == 0 else {}
+    card = read_text(mem_home / "PROJECT.html")
+    check("memory about указывает на установленную карточку", code == 0
+          and Path(about.get("project_file") or "").resolve() == (mem_home / "PROJECT.html").resolve(),
+          short(out + err))
+    check("контакты и донаты совпадают с карточкой", all(about.get(key) and about[key] in card
+          for key in ("website", "support", "telegram", "boosty", "robokassa", "author")))
     code, out, err = run_cli(mem_home, codex_home, "remember", "Проверочная запись: договор с «Альфой» продлён до марта")
     check("memory remember с русским текстом и кавычками", code == 0 and T["saved"] in out, short(out + err))
     code, out, err = run_cli(mem_home, codex_home, "search", "договор Альфа")
@@ -561,6 +569,8 @@ def check_install_log(path: Path, expect_codex: bool) -> None:
     section("Журнал установки")
     text = path.read_bytes().decode("utf-8", errors="replace")
     check("установка дошла до конца", T["log_done"] in text)
+    check("после установки видны контакты и ссылка для поддержки",
+          all(item in text for item in ("https://t.me/bestforsmart", "#support", "memory about")))
     check("в журнале нет ошибок Python", "Traceback" not in text)
     check("заголовок на языке установки, текст не искажён", T["log_title"] in text)
     if LANG == "en":
@@ -650,7 +660,7 @@ def removed(args: argparse.Namespace) -> int:
     config = read_text(codex_home / "config.toml") if (codex_home / "config.toml").exists() else ""
     check("config.toml: записи сервера нет", "extended-memory" not in config, short(config, 300))
     hooks = read_text(codex_home / "hooks.json") if (codex_home / "hooks.json").exists() else ""
-    check("hooks.json: хуков памяти нет", "hook_session_start.py" not in hooks and "hook_stop.py" not in hooks)
+    check("hooks.json: хуков памяти нет", not hook_commands(codex_home) if hooks.strip() else True)
     agents = read_text(codex_home / "AGENTS.md") if (codex_home / "AGENTS.md").exists() else ""
     check("AGENTS.md: блока памяти нет", "extended-memory:start" not in agents)
     if IS_WINDOWS:

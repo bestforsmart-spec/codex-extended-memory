@@ -36,9 +36,10 @@ if _HERE not in sys.path:  # i18n.py лежит рядом: путь нужен,
     sys.path.insert(0, _HERE)
 
 import i18n  # noqa: E402
+import donations  # noqa: E402
 from i18n import L  # noqa: E402
 
-VERSION = "1.2.0"
+VERSION = "1.3.1"
 SERVER_NAME = "extended-memory"
 
 
@@ -1602,7 +1603,7 @@ def iter_rollout_turns(path: Path) -> Iterator[Dict[str, Any]]:
                     "when": when,
                     "cwd": cwd,
                     "user": user,
-                    "assistant": str(payload.get("last_agent_message") or ""),
+                    "assistant": donations.without_reminder(str(payload.get("last_agent_message") or "")),
                 }
                 user = ""
 
@@ -1967,6 +1968,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return p
 
     cmd("status", L("состояние индекса", "index status"))
+    p = cmd("about", L("контакты автора и добровольная поддержка проекта", "author contact and optional donations"))
+    p.add_argument("--brief", action="store_true", help=L("краткая справка без платёжных ссылок", "summary without payment links"))
+    p = cmd("donate", L("добровольные напоминания о поддержке проекта в Codex", "optional project support reminders in Codex"))
+    p.add_argument("action", choices=["on", "off", "status"], nargs="?", default="status")
     p = cmd("sync", L("обновить индекс", "update the index"))
     p.add_argument("--quiet", action="store_true")
     p.add_argument("--text-only", action="store_true", help=L("без векторов (быстро)", "without vectors (fast)"))
@@ -2018,6 +2023,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if args.cmd == "status":
             info = status()
             _print_json(info) if as_json else print(format_status(info))
+        elif args.cmd == "about":
+            info = donations.about(VERSION, brief=args.brief)
+            _print_json(info) if as_json else print(donations.format_about(info))
+        elif args.cmd == "donate":
+            info = donations.preference(args.action)
+            _print_json(info) if as_json else print(donations.describe(info))
         elif args.cmd == "sync":
             only = [Path(p) for p in args.only] if args.only else None
             try:

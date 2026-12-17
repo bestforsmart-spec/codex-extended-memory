@@ -3,7 +3,7 @@
 
 Правит три файла в ~/.codex (или $CODEX_HOME), перед правкой кладёт копии в <память>/backups/:
   config.toml — MCP-сервер extended-memory (+ features.hooks = true, если ставим хуки);
-  hooks.json  — хуки SessionStart и Stop;
+  hooks.json  — хуки SessionStart, UserPromptSubmit и Stop;
   AGENTS.md   — блок инструкций между метками extended-memory:start/end.
 Повторный запуск ничего не дублирует; чужие настройки не трогаются.
 """
@@ -36,7 +36,7 @@ TOML_END = "# <<< extended-memory <<<"
 AGENTS_BEGIN = "<!-- extended-memory:start -->"
 AGENTS_END = "<!-- extended-memory:end -->"
 AUTO_APPROVE_TOOLS = ("memory_remember", "memory_curate", "memory_sync")
-HOOK_SCRIPTS = ("hook_session_start.py", "hook_stop.py")
+HOOK_SCRIPTS = ("hook_session_start.py", "hook_donation.py", "hook_stop.py")
 
 
 def toml_begin() -> str:
@@ -47,6 +47,7 @@ def hooks_spec() -> Tuple[Tuple[str, str, int, str], ...]:
     """Событие, скрипт, тайм-аут и подпись, которую Кодекс показывает, пока хук работает."""
     return (
         ("SessionStart", "hook_session_start.py", 20, L("Подключаю расширенную память", "Loading extended memory")),
+        ("UserPromptSubmit", "hook_donation.py", 3, ""),
         ("Stop", "hook_stop.py", 30, L("Сохраняю в расширенную память", "Saving to extended memory")),
     )
 
@@ -336,8 +337,9 @@ def install_hooks(codex_home: Path, python: str, app_dir: Path) -> None:
             "type": "command",
             "command": hook_command(python, str(app_dir / script)),
             "timeout": timeout,
-            "statusMessage": status,
         }
+        if status:
+            wanted["statusMessage"] = status
         groups = hooks.setdefault(event, [])
         placed = False
         for group in groups:
@@ -353,8 +355,8 @@ def install_hooks(codex_home: Path, python: str, app_dir: Path) -> None:
     if changed:
         write(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
         say(L(
-            "  ✓ hooks.json: хуки SessionStart и Stop добавлены (Кодекс попросит им доверять — нажмите Trust)",
-            "  ✓ hooks.json: SessionStart and Stop hooks added (Codex will ask you to trust them — choose Trust)",
+            "  ✓ hooks.json: SessionStart, UserPromptSubmit (напоминания по желанию), Stop. Проверьте хуки в Кодексе.",
+            "  ✓ hooks.json: SessionStart, UserPromptSubmit (optional reminders), Stop. Review the hooks in Codex.",
         ))
     else:
         say(L("  ✓ hooks.json: хуки уже на месте", "  ✓ hooks.json: hooks are already in place"))
